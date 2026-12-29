@@ -369,9 +369,9 @@ if st.session_state.plants:
                 st.rerun()
             with b2:
               p_gcal = create_gcal_link(p_date, plant["dose_label"], st.session_state.number_of_pearls, plant["name"])
-              st.link_button("📅 Calendar", p_gcal, use_container_width=True)
+              st.link_button("📅 Cal", p_gcal, use_container_width=True)
             with b3:
-              if st.button("🗑️ Delete", key=f"del_plant_{idx}", use_container_width=True):
+              if st.button("🗑️ Del", key=f"del_plant_{idx}", use_container_width=True):
                 st.session_state.plants.pop(idx)
                 sync_user_data(st.session_state.user_id)
                 st.rerun()
