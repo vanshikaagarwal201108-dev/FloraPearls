@@ -29,7 +29,7 @@ if "next_date" not in st.session_state:
 # --- TIGHT CENTERED HEADER ---
 left, center, right = st.columns([1.2, 1, 1.2])
 with center:
-  st.image("logo.png", width=200)
+  st.image("logo.png", width=400)
 st.markdown("<h2 style='text-align: center; color: #2D5A27; margin-top: -45px;'>Custom Dosage & Reminder App</h2>", unsafe_allow_html=True)
 st.markdown("<p style='text-align: center; color: #4A5568; margin-top: -10px; '>Precision hydrogel dosing and smart restock tracking for gardeners and farms.</p>", unsafe_allow_html=True)
 
