@@ -129,14 +129,14 @@ with st.sidebar:
       sync_user_data(st.session_state.user_id)
       st.rerun()
 
-st.divider()
-restock_size = st.radio("Restock Bag Size:", ["40 g Pouch (190 pearls)", "25 lb Sack (53,864 pearls)"])
-restock_qty = st.number_input("Bags to add:", min_value=1, value=1, step=1)
-if st.button("Add Bags to Stock"):
-  added = restock_qty * (190 if "40 g" in restock_size else 53864)
-  st.session_state.number_of_pearls += added
-  sync_user_data(st.session_state.user_id)
-  st.rerun()
+  st.divider()
+  restock_size = st.radio("Restock Bag Size:", ["40 g Pouch (190 pearls)", "25 lb Sack (53,864 pearls)"])
+  restock_qty = st.number_input("Bags to add:", min_value=1, value=1, step=1)
+  if st.button("Add Bags to Stock"):
+    added = restock_qty * (190 if "40 g" in restock_size else 53864)
+    st.session_state.number_of_pearls += added
+    sync_user_data(st.session_state.user_id)
+    st.rerun()
 
 st.divider()
 
