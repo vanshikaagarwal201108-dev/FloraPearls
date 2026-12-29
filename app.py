@@ -54,7 +54,8 @@ def create_gcal_link(target_date, dose_text, remaining_stock):
     "dates": f"{start_str}/{end_str}",
     "details": f"Scheduled reapplication: {dose_text}.{stock_msg}"
 }
-  return f"https://google.com?{urllib.parse.urlencode(params)}"
+  base_url = "https://" + "google.com" + "/calendar/render?"
+  return base_url + urllib.parse.urlencode(params)
 
 # --- SESSION STATE FOR INVENTORY & REMINDERS ---
 if "user_id" not in st.session_state:
@@ -83,19 +84,20 @@ with st.sidebar:
     value=st.session_state.user_id,
     placeholder="e.g., green-thumb-22"
   )
-  if st.button("Load / Create Profile"):
     if entered_id.strip():
       st.session_state.user_id = entered_id.strip().lower()
+    
+  if st.button("Load / Create Profile"):
       data = load_user_data(st.session_state.user_id)
       if data:
         st.session_state.number_of_pearls = int(data["pearls_remaining"])
         st.session_state.saved_dosage = int(data["saved_dosage"])
         st.session_state.days_until_reapply = int(data["days_interval"])
         st.session_state.next_date = datetime.strptime(str(data["next_date"]), "%Y-%m-%d").date()
-        st.success("Profile loaded!")
+        st.rerun()
       else:
         sync_user_data(st.session_state.user_id)
-        st.success("New profile created!")
+        st.success(f"Profile' {st.session_state.user_id}' created!")
     else:
       st.warning("Please enter a profile code first.")
   
