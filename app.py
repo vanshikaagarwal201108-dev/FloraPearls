@@ -27,7 +27,9 @@ if "days_until_reapply" not in st.session_state:
 if "next_date" not in st.session_state:
   st.session_state.next_date = date.today() + timedelta(days=28)
 
-st.image("logo.png", width=220)
+left, center, right = st.columns ([1, 1, 1])
+with center:
+  st.image("logo.png", width=220)
 st.title("Custom Dosage & Reminder App")
 st.write("Welcome to the **FloraPearls Custom Dosage App**, where you get custom dosages based on your needs and reminders to restock FloraPearls.")
 
