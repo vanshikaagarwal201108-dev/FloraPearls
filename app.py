@@ -68,8 +68,8 @@ st.divider()
 mode = st.radio("Select Your Profile:", ["Home Gardener (Small Scale)", "Large-Scale Farmer (Commercial)"], horizontal=True)
 
 def create_ics_file(target_date, dose_text):
-dt_str = target_date.strftime("%Y%m%d")
-return f"""BEGIN:VCALENDAR
+  dt_str = target_date.strftime("%Y%m%d")
+  return f"""BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//FloraPearls//Custom Dosage Reminder//EN
 BEGIN:VEVENT
