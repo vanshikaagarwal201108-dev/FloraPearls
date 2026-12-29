@@ -12,6 +12,7 @@ st.markdown("""
 <style>
 .stApp { background-color: #F7F9F5; }
 h1, h2, h3 { color: #2D5A27; }
+[data-testid="stImage"] img {mix-blend-mode: multiply; }
 </style>
 """, unsafe_allow_html=True)
 
