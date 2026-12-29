@@ -1,3 +1,4 @@
+import json
 import urllib.parse
 from datetime import date, datetime, timedelta
 import streamlit as st
@@ -39,25 +40,26 @@ def sync_user_data(user_id):
     "pearls_remaining": max(0, int(st.session_state.number_of_pearls)),
     "saved_dosage": int(st.session_state.saved_dosage),
     "days_interval": int(st.session_state.days_until_reapply),
-    "next_date": st.session_state.next_date.strftime("%Y-%m-%d")
+    "next_date": st.session_state.next_date.strftime("%Y-%m-%d"),
+    "plants_json": json.dumps(st.session_state.plants)
   }
   sb.table("users").upsert(payload).execute()
 
 # --- ONE-CLICK GOOGLE CALENDAR LINK ---
-def create_gcal_link(target_date, dose_text, remaining_stock):
+def create_gcal_link(target_date, dose_text, remaining_stock, plant_name="FloraPearls"):
   start_str = target_date.strftime("%Y%m%d")
   end_str = (target_date + timedelta(days=1)).strftime("%Y%m%d")
   stock_msg = " ⚠️ Stock is low—reorder FloraPearls soon!" if remaining_stock <= 38 else ""
   params = {
     "action": "TEMPLATE",
-    "text": "🌱 Reapply FloraPearls & Check Stock",
+    "text": f"🌱 Reapply FloraPearls: {plant_name}",
     "dates": f"{start_str}/{end_str}",
-    "details": f"Scheduled reapplication: {dose_text}.{stock_msg}"
-}
+    "details": f"Scheduled reapplication for {plant_name}: {dose_text}.{stock_msg}"
+  }
   base_url = "https://" + "calendar." + "google.com" + "/calendar/render?"
   return base_url + urllib.parse.urlencode(params)
 
-# --- SESSION STATE FOR INVENTORY & REMINDERS ---
+# --- SESSION STATE FOR INVENTORY, REMINDERS & PLANTS ---
 if "user_id" not in st.session_state:
   st.session_state.user_id = ""
 if "number_of_pearls" not in st.session_state:
@@ -68,6 +70,8 @@ if "days_until_reapply" not in st.session_state:
   st.session_state.days_until_reapply = 28
 if "next_date" not in st.session_state:
   st.session_state.next_date = date.today() + timedelta(days=28)
+if "plants" not in st.session_state:
+  st.session_state.plants = []
 
 # --- TIGHT CENTERED HEADER ---
 left, center, right = st.columns([1, 2.4, 1])
@@ -86,7 +90,7 @@ with st.sidebar:
   )
   if entered_id.strip():
     st.session_state.user_id = entered_id.strip().lower()
-    
+  
   if st.button("Load / Create Profile"):
     if st.session_state.user_id:
       data = load_user_data(st.session_state.user_id)
@@ -95,25 +99,37 @@ with st.sidebar:
         st.session_state.saved_dosage = int(data["saved_dosage"])
         st.session_state.days_until_reapply = int(data["days_interval"])
         st.session_state.next_date = datetime.strptime(str(data["next_date"]), "%Y-%m-%d").date()
+        raw_plants = data.get("plants_json") or "[]"
+        st.session_state.plants = json.loads(raw_plants) if isinstance(raw_plants, str) else raw_plants
         st.rerun()
       else:
         sync_user_data(st.session_state.user_id)
-        st.success(f"Profile' {st.session_state.user_id}' created!")
+        st.success(f"Profile '{st.session_state.user_id}' created!")
     else:
       st.warning("Please enter a profile code first.")
   
   st.divider()
   st.header("Stock & Live Countdown")
   
-  # Live In-App Reminder Countdown
-  days_left = (st.session_state.next_date - date.today()).days
-  if st.session_state.saved_dosage > 0:
+  # Live In-App Reminder Countdown (Shows soonest plant if plants exist, else latest single dose)
+  if st.session_state.plants:
+    soonest = min(st.session_state.plants, key=lambda p: p["next_date"])
+    soonest_dt = datetime.strptime(soonest["next_date"], "%Y-%m-%d").date()
+    days_left = (soonest_dt - date.today()).days
+    if days_left <= 0:
+      st.error(f"🚨 **Due Today:** {soonest['name']} ({soonest['dose_label']})")
+    elif days_left <= 3:
+      st.warning(f"⏳ **In {days_left} day(s):** {soonest['name']} ({soonest_dt.strftime('%b %d')})")
+    else:
+      st.info(f"📅 **Next Up:** {soonest['name']} in **{days_left} days** ({soonest_dt.strftime('%b %d')})")
+  elif st.session_state.saved_dosage > 0:
+    days_left = (st.session_state.next_date - date.today()).days
     if days_left <= 0:
       st.error(f"🚨 **Due Today!** Reapply {st.session_state.saved_dosage:,} pearls.")
     elif days_left <= 3:
       st.warning(f"⏳ **In {days_left} day(s)** ({st.session_state.next_date.strftime('%b %d')})")
     else:
-      st.info(f"📅 Next reapply in **{days_left} days** ({st.session_state.next_date.strftime('%b %d')})")
+      st.info(f"📅 **Active Schedule:** Reapply in **{days_left} days** ({st.session_state.next_date.strftime('%b %d')})")
   
   st.metric("Pearls Remaining", f"{max(0, st.session_state.number_of_pearls):,}")
   bag_cap = 53864 if st.session_state.number_of_pearls > 190 else 190
@@ -131,7 +147,7 @@ with st.sidebar:
       st.session_state.next_date = date.today() + timedelta(days=st.session_state.days_until_reapply)
       sync_user_data(st.session_state.user_id)
       st.rerun()
-
+  
   st.divider()
   restock_size = st.radio("Restock Bag Size:", ["40 g Pouch (190 pearls)", "25 lb Sack (53,864 pearls)"])
   restock_qty = st.number_input("Bags to add:", min_value=1, value=1, step=1)
@@ -152,14 +168,14 @@ mode = st.radio("Select Your Profile:", ["Home Gardener (Small Scale)", "Large-S
 if "Home Gardener" in mode:
   st.subheader("Home Gardener Dosage Calculator")
 
-  plant_type = st.selectbox("1. What type of plant do you own?", [
+  plant_type = st.selectbox("What type of plant do you own?", [
     "1) Succulents / herbs",
     "2) Houseplants / basils",
     "3) Tropicals / tomatoes"
   ])
   Plant_Multiplier = 0.6 if plant_type.startswith("1") else (1.0 if plant_type.startswith("2") else 1.3)
   
-  soil_type = st.selectbox("2. What type of soil do you own?", [
+  soil_type = st.selectbox("What type of soil do you own?", [
     "1) Standard potting mix",
     "2) Sandy / succulent mix",
     "3) Heavy clay / garden soil"
@@ -171,14 +187,14 @@ if "Home Gardener" in mode:
   else:
     Soil_Multiplier, Soil_Time_Multiplier = 0.85, 1.15
   
-  pot_size = st.selectbox("3. What is your pot size?", [
+  pot_size = st.selectbox("What is your pot size?", [
     "1) 6 inches",
     "2) 12 inches",
     "3) 12+ inches"
   ])
   Area = 0.2 if pot_size.startswith("1") else (0.78 if pot_size.startswith("2") else 1.4)
   
-  climate = st.selectbox("4. What is your climate like?", [
+  climate = st.selectbox("What is your climate like?", [
     "1) Arid / hot",
     "2) Temperate / moderate",
     "3) Wet / tropical"
@@ -210,22 +226,33 @@ if "Home Gardener" in mode:
   
   st.success(f"### Final Total Dosage: **{Final_Dosage_For_Gardeners} FloraPearls**")
   st.success(f"### Final Dosage Per Pot/Plant: **{round(Final_Dosage_For_Gardeners / num_pots, 1)} FloraPearls**")
-  st.info(f"Reapply every **{Final_Reapplication_Time_For_Gardeners} weeks** — Reminder scheduled for **{next_date}**")
+  st.info(f"Reapply every **{Final_Reapplication_Time_For_Gardeners} weeks** — Next date if applied today: **{next_date}**")
+  
+  plant_nickname = st.text_input("Optional Plant Name (to save to your plant list):", placeholder="e.g., Kitchen Basil or Patio Tomatoes", key="gardener_plant_name")
   
   c1, c2 = st.columns(2)
   with c1:
-    if st.button("Apply Dosage & Save Countdown", key="apply_gardener"):
+    if st.button("➕ Apply & Add Plant to List", key="apply_gardener"):
+      label = plant_nickname.strip() if plant_nickname.strip() else f"{plant_type.split(') ')[1]} ({num_pots} pot{'s' if num_pots > 1 else ''})"
       st.session_state.number_of_pearls = max(0, st.session_state.number_of_pearls - Final_Dosage_For_Gardeners)
       st.session_state.saved_dosage = Final_Dosage_For_Gardeners
       st.session_state.days_until_reapply = days_until_reapply
       st.session_state.next_date = next_date
+      st.session_state.plants.append({
+        "name": label,
+        "pearls_used": int(Final_Dosage_For_Gardeners),
+        "dose_label": f"{Final_Dosage_For_Gardeners} FloraPearls",
+        "days_interval": int(days_until_reapply),
+        "next_date": next_date.strftime("%Y-%m-%d")
+      })
       sync_user_data(st.session_state.user_id)
       st.rerun()
   with c2:
     gcal_url = create_gcal_link(
       next_date,
       f"{Final_Dosage_For_Gardeners} FloraPearls",
-      st.session_state.number_of_pearls
+      st.session_state.number_of_pearls,
+      plant_nickname.strip() or "Garden Plants"
     )
     st.link_button("📅 Add to Google Calendar", gcal_url)
 
@@ -234,7 +261,7 @@ if "Home Gardener" in mode:
 # ==========================================
 if "Large-Scale Farmer" in mode:
   st.subheader("Large-Scale Farmer Dosage Calculator")
-  
+
   crop_type = st.selectbox("1. What type of crop are you growing?", [
     "1) Drought-tolerant / grains",
     "2) Row crops / leafy greens",
@@ -280,21 +307,64 @@ if "Large-Scale Farmer" in mode:
   
   st.success(f"### Final Total Dosage: **{Final_Dosage_For_Farmers_Pounds} lbs** (~**{Final_Dosage_For_Farmers_Bags} Bags** of 25 lb)")
   st.success(f"### Final Dosage Per Acre: **{round(Final_Dosage_For_Farmers_Pounds / Area, 1)} lbs**")
-  st.info(f"Reapply every **{Final_Reapplication_Time_For_Farmers} weeks** — Reminder scheduled for **{next_date}**")
+  st.info(f"Reapply every **{Final_Reapplication_Time_For_Farmers} weeks** — Next date if applied today: **{next_date}**")
+  
+  field_nickname = st.text_input("Optional Field / Crop Name (to save to your list):", placeholder="e.g., South Field Corn", key="farmer_field_name")
   
   c1, c2 = st.columns(2)
   with c1:
-    if st.button("Apply Field Dosage & Save Countdown", key="apply_farmer"):
-      st.session_state.number_of_pearls = max(0, st.session_state.number_of_pearls - Final_Dosage_For_Farmers_Pearls)
-      st.session_state.saved_dosage = Final_Dosage_For_Farmers_Pearls
-      st.session_state.days_until_reapply = days_until_reapply
-      st.session_state.next_date = next_date
-      sync_user_data(st.session_state.user_id)
-      st.rerun()
+    if st.button("➕ Apply & Add Field to List", key="apply_farmer"):
+    label = field_nickname.strip() if field_nickname.strip() else f"{crop_type.split(') ')[1]} ({Area} ac)"
+    st.session_state.number_of_pearls = max(0, st.session_state.number_of_pearls - Final_Dosage_For_Farmers_Pearls)
+    st.session_state.saved_dosage = Final_Dosage_For_Farmers_Pearls
+    st.session_state.days_until_reapply = days_until_reapply
+    st.session_state.next_date = next_date
+    st.session_state.plants.append({
+      "name": label,
+      "pearls_used": int(Final_Dosage_For_Farmers_Pearls),
+      "dose_label": f"{Final_Dosage_For_Farmers_Pounds} lbs ({Final_Dosage_For_Farmers_Bags} bags)",
+      "days_interval": int(days_until_reapply),
+      "next_date": next_date.strftime("%Y-%m-%d")
+    })
+    sync_user_data(st.session_state.user_id)
+    st.rerun()
   with c2:
     gcal_url = create_gcal_link(
       next_date,
       f"{Final_Dosage_For_Farmers_Pounds} lbs ({Final_Dosage_For_Farmers_Bags} bags)",
-      st.session_state.number_of_pearls
+      st.session_state.number_of_pearls,
+      field_nickname.strip() or "Farm Field"
     )
     st.link_button("📅 Add to Google Calendar", gcal_url)
+
+# ==========================================
+# SAVED PLANTS / FIELDS TRACKER
+# ==========================================
+if st.session_state.plants:
+  st.divider()
+  st.subheader("🌿 My Tracked Plants & Fields")
+  for idx, plant in enumerate(st.session_state.plants):
+    p_date = datetime.strptime(plant["next_date"], "%Y-%m-%d").date()
+    p_days = (p_date - date.today()).days
+    status_badge = "🚨 Due today!" if p_days <= 0 else f"in {p_days} days ({p_date.strftime('%b %d')})"
+  
+  with st.container(border=True):
+    col_info, col_reapply, col_cal, col_del = st.columns([3.2, 1.4, 1.3, 0.8])
+    with col_info:
+      st.markdown(f"**{plant['name']}**")
+      st.caption(f"Dosage: {plant['dose_label']} • Next: **{status_badge}**")
+    with col_reapply:
+      if st.button("Reapply Now", key=f"reapply_plant_{idx}"):
+        st.session_state.number_of_pearls = max(0, st.session_state.number_of_pearls - plant["pearls_used"])
+        new_dt = date.today() + timedelta(days=plant["days_interval"])
+        st.session_state.plants[idx]["next_date"] = new_dt.strftime("%Y-%m-%d")
+        sync_user_data(st.session_state.user_id)
+        st.rerun()
+    with col_cal:
+      p_gcal = create_gcal_link(p_date, plant["dose_label"], st.session_state.number_of_pearls, plant["name"])
+      st.link_button("📅 Cal", p_gcal)
+    with col_del:
+      if st.button("🗑️", key=f"del_plant_{idx}"):
+        st.session_state.plants.pop(idx)
+        sync_user_data(st.session_state.user_id)
+        st.rerun()
