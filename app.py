@@ -27,38 +27,38 @@ if "days_until_reapply" not in st.session_state:
 if "next_date" not in st.session_state:
   st.session_state.next_date = date.today() + timedelta(days=28)
 
-left, center, right = st.columns ([1, 1, 1])
+# --- TIGHT CENTERED HEADER ---
+left, center, right = st.columns([1.2, 1, 1.2])
 with center:
-  st.image("logo.png", width=220)
-st.title("Custom Dosage & Reminder App")
-st.write("Welcome to the **FloraPearls Custom Dosage App**, where you get custom dosages based on your needs and reminders to restock FloraPearls.")
+  st.image("logo.png", width=180)
+st.markdown("<h2 style='text-align: center; color: #2D5A27; margin-top: -15px;'>Custom Dosage & Reminder App</h2>", unsafe_allow_html=True)
+st.markdown("<p style='text-align: center; color: #4A5568;'>Precision hydrogel dosing and smart restock tracking for gardeners and farms.</p>", unsafe_allow_html=True)
 
-# --- INVENTORY & RESTOCK SIDEBAR / TOP CARD ---
-with st.expander("Inventory & Bag Restock Tracker", expanded=True):
-  col1, col2 = st.columns([2, 1])
-with col1:
-  st.metric("Pearls Remaining in Stock", f"{max(0, st.session_state.number_of_pearls):,} pearls")
+# --- SIDEBAR INVENTORY TRACKER ---
+with st.sidebar:
+  st.header("📦 Stock & Reminders")
+  st.metric("Pearls Remaining", f"{max(0, st.session_state.number_of_pearls):,}")
   stock_ratio = min(1.0, max(0.0, st.session_state.number_of_pearls / max(1, st.session_state.max_pearls)))
   st.progress(stock_ratio)
-with col2:
-  if st.button("Demo: Fast-Forward to Reminder Date"):
+
+  if st.session_state.number_of_pearls <= 0:
+    st.error("🚨 Out of stock! Reorder FloraPearls.")
+  elif st.session_state.number_of_pearls <= 38:
+    st.warning("⚠️ Running low! Reorder FloraPearls.")
+
+  if st.button("⏩ Demo: Fast-Forward Reminder Date"):
     if st.session_state.saved_dosage > 0:
       st.session_state.number_of_pearls -= st.session_state.saved_dosage
       st.session_state.next_date = date.today() + timedelta(days=st.session_state.days_until_reapply)
       st.rerun()
 
-if st.session_state.number_of_pearls <= 0:
-  st.error("You are out of stock of pearls! Go buy more FloraPearls!")
-elif st.session_state.number_of_pearls <= 38:
-  st.warning("You are running low on pearls! Go buy more FloraPearls!")
-
-restock_size = st.radio("Restock Bag Size:", ["40 g Pouch (190 pearls)", "25 lb Commercial Sack (53,864 pearls)"], horizontal=True)
-restock_qty = st.number_input("Number of bags to add:", min_value=1, value=1, step=1)
-if st.button("Add Bags to Inventory"):
+st.divider()
+restock_size = st.radio("Restock Bag Size:", ["40 g Pouch (190 pearls)", "25 lb Sack (53,864 pearls)"])
+restock_qty = st.number_input("Bags to add:", min_value=1, value=1, step=1)
+if st.button("➕ Add Bags to Stock"):
   added = restock_qty * (190 if "40 g" in restock_size else 53864)
   st.session_state.number_of_pearls += added
   st.session_state.max_pearls = st.session_state.number_of_pearls
-  st.success(f"Added {added:,} FloraPearls to your inventory!")
   st.rerun()
 
 st.divider()
