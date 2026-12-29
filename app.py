@@ -18,9 +18,7 @@ h1, h2, h3 { color: #2D5A27; }
 
 # --- SESSION STATE FOR INVENTORY & REMINDERS ---
 if "number_of_pearls" not in st.session_state:
-  st.session_state.number_of_pearls = 190
-if "max_pearls" not in st.session_state:
-  st.session_state.max_pearls = 190
+  st.session_state.number_of_pearls = 0
 if "saved_dosage" not in st.session_state:
   st.session_state.saved_dosage = 0
 if "days_until_reapply" not in st.session_state:
@@ -37,17 +35,18 @@ st.markdown("<p style='text-align: center; color: #4A5568;'>Precision hydrogel d
 
 # --- SIDEBAR INVENTORY TRACKER ---
 with st.sidebar:
-  st.header("📦 Stock & Reminders")
+  st.header("Stock & Reminders")
   st.metric("Pearls Remaining", f"{max(0, st.session_state.number_of_pearls):,}")
-  stock_ratio = min(1.0, max(0.0, st.session_state.number_of_pearls / max(1, st.session_state.max_pearls)))
+  bag_cap = 53864 if st.session_state.number_of_pearls > 190 else 190
+  stock_ratio = min(1.0, max (0.0, st.session_state.number_of_pearls/bag_cap))
   st.progress(stock_ratio)
 
   if st.session_state.number_of_pearls <= 0:
-    st.error("🚨 Out of stock! Reorder FloraPearls.")
+    st.error("Out of stock! Reorder FloraPearls.")
   elif st.session_state.number_of_pearls <= 38:
-    st.warning("⚠️ Running low! Reorder FloraPearls.")
+    st.warning("Running low! Reorder FloraPearls.")
 
-  if st.button("⏩ Demo: Fast-Forward Reminder Date"):
+  if st.button("Demo: Fast-Forward Reminder Date"):
     if st.session_state.saved_dosage > 0:
       st.session_state.number_of_pearls -= st.session_state.saved_dosage
       st.session_state.next_date = date.today() + timedelta(days=st.session_state.days_until_reapply)
@@ -56,7 +55,7 @@ with st.sidebar:
 st.divider()
 restock_size = st.radio("Restock Bag Size:", ["40 g Pouch (190 pearls)", "25 lb Sack (53,864 pearls)"])
 restock_qty = st.number_input("Bags to add:", min_value=1, value=1, step=1)
-if st.button("➕ Add Bags to Stock"):
+if st.button("Add Bags to Stock"):
   added = restock_qty * (190 if "40 g" in restock_size else 53864)
   st.session_state.number_of_pearls += added
   st.session_state.max_pearls = st.session_state.number_of_pearls
