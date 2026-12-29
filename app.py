@@ -168,7 +168,7 @@ with c2:
 # ==========================================
 # MODE 2: LARGE-SCALE FARMER (YOUR EXACT LOGIC)
 # ==========================================
-else:
+if "Large-Scale Farmer" in mode:
   st.subheader("Large-Scale Farmer Dosage Calculator")
 
 Area = st.number_input("1. How many square feet are in your farmland?", min_value=10.0, value=1000.0, step=50.0)
