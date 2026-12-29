@@ -127,14 +127,6 @@ with st.sidebar:
       st.warning(f"⏳ **In {days_left} day(s):** {soonest['name']} ({soonest_dt.strftime('%b %d')})")
     else:
       st.info(f"📅 **Next Up:** {soonest['name']} in **{days_left} days** ({soonest_dt.strftime('%b %d')})")
-  elif st.session_state.saved_dosage > 0:
-    days_left = (st.session_state.next_date - date.today()).days
-    if days_left <= 0:
-      st.error(f"🚨 **Due Today!** Reapply {st.session_state.saved_dosage:,} pearls.")
-    elif days_left <= 3:
-      st.warning(f"⏳ **In {days_left} day(s)** ({st.session_state.next_date.strftime('%b %d')})")
-    else:
-      st.info(f"📅 **Active Schedule:** Reapply in **{days_left} days** ({st.session_state.next_date.strftime('%b %d')})")
   
   st.metric("Pearls Remaining", f"{max(0, st.session_state.number_of_pearls):,}")
   bag_cap = 53864 if st.session_state.number_of_pearls > 190 else 190
@@ -347,29 +339,39 @@ if "Large-Scale Farmer" in mode:
 # ==========================================
 if st.session_state.plants:
   st.divider()
-  st.subheader("🌿 My Tracked Plants & Fields")
-  for idx, plant in enumerate(st.session_state.plants):
-    p_date = datetime.strptime(plant["next_date"], "%Y-%m-%d").date()
-    p_days = (p_date - date.today()).days
-    status_badge = "🚨 Due today!" if p_days <= 0 else f"in {p_days} days ({p_date.strftime('%b %d')})"
+  st.subheader(f"🌿 My Tracked Plants & Fields ({len(st.session_state.plants)})")
   
-  with st.container(border=True):
-    col_info, col_reapply, col_cal, col_del = st.columns([3.2, 1.4, 1.3, 0.8])
-    with col_info:
-      st.markdown(f"**{plant['name']}**")
-      st.caption(f"Dosage: {plant['dose_label']} • Next: **{status_badge}**")
-    with col_reapply:
-      if st.button("Reapply Now", key=f"reapply_plant_{idx}"):
-        st.session_state.number_of_pearls = max(0, st.session_state.number_of_pearls - plant["pearls_used"])
-        new_dt = date.today() + timedelta(days=plant["days_interval"])
-        st.session_state.plants[idx]["next_date"] = new_dt.strftime("%Y-%m-%d")
-        sync_user_data(st.session_state.user_id)
-        st.rerun()
-    with col_cal:
-      p_gcal = create_gcal_link(p_date, plant["dose_label"], st.session_state.number_of_pearls, plant["name"])
-      st.link_button("📅 Calendar", p_gcal)
-    with col_del:
-      if st.button("🗑️ Delete", key=f"del_plant_{idx}"):
-        st.session_state.plants.pop(idx)
-        sync_user_data(st.session_state.user_id)
-        st.rerun()
+  # Display plants 2 cards per row side-by-side
+  cols_per_row = 2
+  for row_start in range(0, len(st.session_state.plants), cols_per_row):
+    row_cols = st.columns(cols_per_row)
+    for col_idx in range(cols_per_row):
+      idx = row_start + col_idx
+      if idx < len(st.session_state.plants):
+        plant = st.session_state.plants[idx]
+        p_date = datetime.strptime(plant["next_date"], "%Y-%m-%d").date()
+        p_days = (p_date - date.today()).days
+        status_badge = "🚨 Due today!" if p_days <= 0 else f"in {p_days} days ({p_date.strftime('%b %d')})"
+        
+        with row_cols[col_idx]:
+          with st.container(border=True):
+            st.markdown(f"#### 🌱 {plant['name']}")
+            st.markdown(f"**Dosage:** {plant['dose_label']}")
+            st.markdown(f"**Next Reminder:** {status_badge}")
+            
+            b1, b2, b3 = st.columns([1.5, 1.3, 0.8])
+            with b1:
+              if st.button("Reapply", key=f"reapply_plant_{idx}", use_container_width=True):
+                st.session_state.number_of_pearls = max(0, st.session_state.number_of_pearls - plant["pearls_used"])
+                new_dt = date.today() + timedelta(days=plant["days_interval"])
+                st.session_state.plants[idx]["next_date"] = new_dt.strftime("%Y-%m-%d")
+                sync_user_data(st.session_state.user_id)
+                st.rerun()
+            with b2:
+              p_gcal = create_gcal_link(p_date, plant["dose_label"], st.session_state.number_of_pearls, plant["name"])
+              st.link_button("📅 Cal", p_gcal, use_container_width=True)
+            with b3:
+              if st.button("🗑️", key=f"del_plant_{idx}", use_container_width=True):
+                st.session_state.plants.pop(idx)
+                sync_user_data(st.session_state.user_id)
+                st.rerun()
