@@ -314,20 +314,20 @@ if "Large-Scale Farmer" in mode:
   c1, c2 = st.columns(2)
   with c1:
     if st.button("➕ Apply & Add Field to List", key="apply_farmer"):
-    label = field_nickname.strip() if field_nickname.strip() else f"{crop_type.split(') ')[1]} ({Area} ac)"
-    st.session_state.number_of_pearls = max(0, st.session_state.number_of_pearls - Final_Dosage_For_Farmers_Pearls)
-    st.session_state.saved_dosage = Final_Dosage_For_Farmers_Pearls
-    st.session_state.days_until_reapply = days_until_reapply
-    st.session_state.next_date = next_date
-    st.session_state.plants.append({
-      "name": label,
-      "pearls_used": int(Final_Dosage_For_Farmers_Pearls),
-      "dose_label": f"{Final_Dosage_For_Farmers_Pounds} lbs ({Final_Dosage_For_Farmers_Bags} bags)",
-      "days_interval": int(days_until_reapply),
-      "next_date": next_date.strftime("%Y-%m-%d")
-    })
-    sync_user_data(st.session_state.user_id)
-    st.rerun()
+      label = field_nickname.strip() if field_nickname.strip() else f"{crop_type.split(') ')[1]} ({Area} ac)"
+      st.session_state.number_of_pearls = max(0, st.session_state.number_of_pearls - Final_Dosage_For_Farmers_Pearls)
+      st.session_state.saved_dosage = Final_Dosage_For_Farmers_Pearls
+      st.session_state.days_until_reapply = days_until_reapply
+      st.session_state.next_date = next_date
+      st.session_state.plants.append({
+        "name": label,
+        "pearls_used": int(Final_Dosage_For_Farmers_Pearls),
+        "dose_label": f"{Final_Dosage_For_Farmers_Pounds} lbs ({Final_Dosage_For_Farmers_Bags} bags)",
+        "days_interval": int(days_until_reapply),
+        "next_date": next_date.strftime("%Y-%m-%d")
+      })
+      sync_user_data(st.session_state.user_id)
+      st.rerun()
   with c2:
     gcal_url = create_gcal_link(
       next_date,
