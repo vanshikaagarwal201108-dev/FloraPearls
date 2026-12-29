@@ -27,11 +27,8 @@ if "days_until_reapply" not in st.session_state:
 if "next_date" not in st.session_state:
   st.session_state.next_date = date.today() + timedelta(days=28)
 
-col_logo, col_title = st.columns([1, 4])
-with col_logo:
-  st.image("logo.png", width=110)
-with col_title:
-  st.title("FloraPearls Custom Dosage App")
+  st.image("logo.png", width=220)
+  st.title("Custom Dosage & Reminder App")
 st.write("Welcome to the **FloraPearls Custom Dosage App**, where you get custom dosages based on your needs and reminders to restock FloraPearls.")
 
 # --- INVENTORY & RESTOCK SIDEBAR / TOP CARD ---
@@ -149,21 +146,21 @@ next_date = date.today() + timedelta(days=days_until_reapply)
 st.success(f"### Final Dosage: **{Final_Dosage_For_Gardeners} FloraPearls**")
 st.info(f" Reapply every **{Final_Reapplication_Time_For_Gardeners} weeks** — Day-of Reminder scheduled for **{next_date}**")
 
-c1, c2 = st.columns(2)
-with c1:
-  if st.button("Apply Dosage & Subtract From Stock"):
-    st.session_state.number_of_pearls -= Final_Dosage_For_Gardeners
-    st.session_state.saved_dosage = Final_Dosage_For_Gardeners
-    st.session_state.days_until_reapply = days_until_reapply
-    st.session_state.next_date = next_date
-    st.rerun()
-with c2:
-  st.download_button(
-  label="📲 Download Day-Of Calendar Reminder (.ics)",
-  data=create_ics_file(next_date, f"{Final_Dosage_For_Gardeners} FloraPearls"),
-  file_name="florapearls_reminder.ics",
-  mime="text/calendar"
-  )
+  c1, c2 = st.columns(2)
+  with c1:
+    if st.button("Apply Dosage & Subtract From Stock"):
+      st.session_state.number_of_pearls -= Final_Dosage_For_Gardeners
+      st.session_state.saved_dosage = Final_Dosage_For_Gardeners
+      st.session_state.days_until_reapply = days_until_reapply
+      st.session_state.next_date = next_date
+      st.rerun()
+  with c2:
+    st.download_button(
+    label="📲 Download Day-Of Calendar Reminder (.ics)",
+    data=create_ics_file(next_date, f"{Final_Dosage_For_Gardeners} FloraPearls"),
+    file_name="florapearls_reminder.ics",
+    mime="text/calendar"
+    )
 
 # ==========================================
 # MODE 2: LARGE-SCALE FARMER (YOUR EXACT LOGIC)
