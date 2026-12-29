@@ -145,7 +145,8 @@ if "Home Gardener" in mode:
   days_until_reapply = round(Final_Reapplication_Time_For_Gardeners * 7)
   next_date = date.today() + timedelta(days=days_until_reapply)
 
-  st.success(f"### Final Dosage: **{Final_Dosage_For_Gardeners} FloraPearls**")
+  st.success(f"### Final Dosage: **{Final_Dosage_For_Gardeners} FloraPearls Total**")
+  st.success(f"### Final Dosage: **{Final_Dosage_For_Gardeners/num_pots} FloraPearls Per Plant/Pot**")
   st.info(f" Reapply every **{Final_Reapplication_Time_For_Gardeners} weeks** — Day-of Reminder scheduled for **{next_date}**")
   
   c1, c2 = st.columns(2)
@@ -240,7 +241,8 @@ if "Large-Scale Farmer" in mode:
   days_until_reapply = round(Final_Reapplication_Time_For_Farmers * 7)
   next_date = date.today() + timedelta(days=days_until_reapply)
   
-  st.success(f"### Final Dosage: **{Final_Dosage_For_Farmers_Pounds} lbs** (~**{Final_Dosage_For_Farmers_Bags} bags** of 25 lb)")
+  st.success(f"### Final Dosage: **{Final_Dosage_For_Farmers_Pounds} lbs Total** (~**{Final_Dosage_For_Farmers_Bags} Bags Total** of 25 lb)")
+  st.success(f"### Final Dosage: **{Final_Dosage_For_Farmers_Pounds/Area} lbs Per Acre** (~**{Final_Dosage_For_Farmers_Bags/Area} Bags Per Acre** of 25 lb)")
   st.info(f" Reapply every **{Final_Reapplication_Time_For_Farmers} weeks** — Day-of Reminder scheduled for **{next_date}**")
   
   c1, c2 = st.columns(2)
