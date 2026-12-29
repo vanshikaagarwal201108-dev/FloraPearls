@@ -17,15 +17,15 @@ h1, h2, h3 { color: #2D5A27; }
 
 # --- SESSION STATE FOR INVENTORY & REMINDERS ---
 if "number_of_pearls" not in st.session_state:
-st.session_state.number_of_pearls = 190
+  st.session_state.number_of_pearls = 190
 if "max_pearls" not in st.session_state:
-st.session_state.max_pearls = 190
+  st.session_state.max_pearls = 190
 if "saved_dosage" not in st.session_state:
-st.session_state.saved_dosage = 0
+  st.session_state.saved_dosage = 0
 if "days_until_reapply" not in st.session_state:
-st.session_state.days_until_reapply = 28
+  st.session_state.days_until_reapply = 28
 if "next_date" not in st.session_state:
-st.session_state.next_date = date.today() + timedelta(days=28)
+  st.session_state.next_date = date.today() + timedelta(days=28)
 
 col_logo, col_title = st.columns([1, 4])
 with col_logo:
@@ -36,36 +36,36 @@ st.write("Welcome to the **FloraPearls Custom Dosage App**, where you get custom
 
 # --- INVENTORY & RESTOCK SIDEBAR / TOP CARD ---
 with st.expander("Inventory & Bag Restock Tracker", expanded=True):
-col1, col2 = st.columns([2, 1])
+  col1, col2 = st.columns([2, 1])
 with col1:
-st.metric("Pearls Remaining in Stock", f"{max(0, st.session_state.number_of_pearls):,} pearls")
-stock_ratio = min(1.0, max(0.0, st.session_state.number_of_pearls / max(1, st.session_state.max_pearls)))
-st.progress(stock_ratio)
+  st.metric("Pearls Remaining in Stock", f"{max(0, st.session_state.number_of_pearls):,} pearls")
+  stock_ratio = min(1.0, max(0.0, st.session_state.number_of_pearls / max(1, st.session_state.max_pearls)))
+  st.progress(stock_ratio)
 with col2:
-if st.button("Demo: Fast-Forward to Reminder Date"):
-if st.session_state.saved_dosage > 0:
-st.session_state.number_of_pearls -= st.session_state.saved_dosage
-st.session_state.next_date = date.today() + timedelta(days=st.session_state.days_until_reapply)
-st.rerun()
+  if st.button("Demo: Fast-Forward to Reminder Date"):
+    if st.session_state.saved_dosage > 0:
+      st.session_state.number_of_pearls -= st.session_state.saved_dosage
+      st.session_state.next_date = date.today() + timedelta(days=st.session_state.days_until_reapply)
+      st.rerun()
 
 if st.session_state.number_of_pearls <= 0:
-st.error("You are out of stock of pearls! Go buy more FloraPearls!")
+  st.error("You are out of stock of pearls! Go buy more FloraPearls!")
 elif st.session_state.number_of_pearls <= 38:
-st.warning("You are running low on pearls! Go buy more FloraPearls!")
+  st.warning("You are running low on pearls! Go buy more FloraPearls!")
 
 restock_size = st.radio("Restock Bag Size:", ["40 g Pouch (190 pearls)", "25 lb Commercial Sack (53,864 pearls)"], horizontal=True)
 restock_qty = st.number_input("Number of bags to add:", min_value=1, value=1, step=1)
 if st.button("Add Bags to Inventory"):
-added = restock_qty * (190 if "40 g" in restock_size else 53864)
-st.session_state.number_of_pearls += added
-st.session_state.max_pearls = st.session_state.number_of_pearls
-st.success(f"Added {added:,} FloraPearls to your inventory!")
-st.rerun()
+  added = restock_qty * (190 if "40 g" in restock_size else 53864)
+  st.session_state.number_of_pearls += added
+  st.session_state.max_pearls = st.session_state.number_of_pearls
+  st.success(f"Added {added:,} FloraPearls to your inventory!")
+  st.rerun()
 
 st.divider()
 
 # --- MODE SELECTOR ---
-mode = st.radio("Select Your Profile:", ["Home Gardener (Small Scale)", "🚜 Large-Scale Farmer (Commercial)"], horizontal=True)
+mode = st.radio("Select Your Profile:", ["Home Gardener (Small Scale)", "Large-Scale Farmer (Commercial)"], horizontal=True)
 
 def create_ics_file(target_date, dose_text):
 dt_str = target_date.strftime("%Y%m%d")
@@ -88,7 +88,7 @@ END:VCALENDAR"""
 # MODE 1: HOME GARDENER (YOUR EXACT LOGIC)
 # ==========================================
 if "Home Gardener" in mode:
-st.subheader("Home Gardener Dosage Calculator")
+  st.subheader("Home Gardener Dosage Calculator")
 
 plant_type = st.selectbox("1. What type of plant do you own?", [
 "1) Succulents / herbs",
@@ -103,11 +103,11 @@ soil_type = st.selectbox("2. What type of soil do you own?", [
 "3) Heavy clay / garden soil"
 ])
 if soil_type.startswith("1"):
-Soil_Multiplier, Soil_Time_Multiplier = 1.0, 1.0
+  Soil_Multiplier, Soil_Time_Multiplier = 1.0, 1.0
 elif soil_type.startswith("2"):
-Soil_Multiplier, Soil_Time_Multiplier = 1.25, 0.85
+  Soil_Multiplier, Soil_Time_Multiplier = 1.25, 0.85
 else:
-Soil_Multiplier, Soil_Time_Multiplier = 0.85, 1.15
+  Soil_Multiplier, Soil_Time_Multiplier = 0.85, 1.15
 
 pot_size = st.selectbox("3. What is your pot size?", [
 "1) 6 inches",
@@ -122,24 +122,24 @@ climate = st.selectbox("4. What is your climate like?", [
 "3) Wet / tropical"
 ])
 if climate.startswith("1"):
-Climate_Multiplier, Climate_Time_Multiplier = 1.2, 1.15
+  Climate_Multiplier, Climate_Time_Multiplier = 1.2, 1.15
 elif climate.startswith("2"):
-Climate_Multiplier, Climate_Time_Multiplier = 1.0, 1.0
+  Climate_Multiplier, Climate_Time_Multiplier = 1.0, 1.0
 else:
-Climate_Multiplier, Climate_Time_Multiplier = 0.9, 0.85
+  Climate_Multiplier, Climate_Time_Multiplier = 0.9, 0.85
 
 num_pots = st.number_input("How many of this plant/pot do you have?", min_value=1, value=1, step=1)
 
 # Your exact multiplier and safety cap math
 Total_Multiplier = Soil_Multiplier * Climate_Multiplier * Plant_Multiplier
 if Total_Multiplier > 1.5:
-Total_Multiplier = 1.5
+  Total_Multiplier = 1.5
 
 Reapplication_Total_Multiplier = Soil_Time_Multiplier * Climate_Time_Multiplier
 if Reapplication_Total_Multiplier > 1.5:
-Reapplication_Total_Multiplier = 1.5
+  Reapplication_Total_Multiplier = 1.5
 elif Reapplication_Total_Multiplier < 0.6:
-Reapplication_Total_Multiplier = 0.6
+  Reapplication_Total_Multiplier = 0.6
 
 Final_Dosage_For_Gardeners = round(Baseline * Area * Total_Multiplier) * num_pots
 Final_Reapplication_Time_For_Gardeners = round(Baseline_Time * Reapplication_Total_Multiplier)
@@ -151,25 +151,25 @@ st.info(f" Reapply every **{Final_Reapplication_Time_For_Gardeners} weeks** — 
 
 c1, c2 = st.columns(2)
 with c1:
-if st.button("Apply Dosage & Subtract From Stock"):
-st.session_state.number_of_pearls -= Final_Dosage_For_Gardeners
-st.session_state.saved_dosage = Final_Dosage_For_Gardeners
-st.session_state.days_until_reapply = days_until_reapply
-st.session_state.next_date = next_date
-st.rerun()
+  if st.button("Apply Dosage & Subtract From Stock"):
+    st.session_state.number_of_pearls -= Final_Dosage_For_Gardeners
+    st.session_state.saved_dosage = Final_Dosage_For_Gardeners
+    st.session_state.days_until_reapply = days_until_reapply
+    st.session_state.next_date = next_date
+    st.rerun()
 with c2:
-st.download_button(
-label="📲 Download Day-Of Calendar Reminder (.ics)",
-data=create_ics_file(next_date, f"{Final_Dosage_For_Gardeners} FloraPearls"),
-file_name="florapearls_reminder.ics",
-mime="text/calendar"
-)
+  st.download_button(
+  label="📲 Download Day-Of Calendar Reminder (.ics)",
+  data=create_ics_file(next_date, f"{Final_Dosage_For_Gardeners} FloraPearls"),
+  file_name="florapearls_reminder.ics",
+  mime="text/calendar"
+  )
 
 # ==========================================
 # MODE 2: LARGE-SCALE FARMER (YOUR EXACT LOGIC)
 # ==========================================
 else:
-st.subheader("Large-Scale Farmer Dosage Calculator")
+  st.subheader("Large-Scale Farmer Dosage Calculator")
 
 Area = st.number_input("1. How many square feet are in your farmland?", min_value=10.0, value=1000.0, step=50.0)
 
@@ -186,11 +186,11 @@ soil_type = st.selectbox("3. What type of soil do you own?", [
 "3) Heavy clay"
 ])
 if soil_type.startswith("1"):
-Soil_Multiplier, Soil_Time_Multiplier = 1.25, 0.85
+  Soil_Multiplier, Soil_Time_Multiplier = 1.25, 0.85
 elif soil_type.startswith("2"):
-Soil_Multiplier, Soil_Time_Multiplier = 1.0, 1.0
+  Soil_Multiplier, Soil_Time_Multiplier = 1.0, 1.0
 else:
-Soil_Multiplier, Soil_Time_Multiplier = 0.85, 1.15
+  Soil_Multiplier, Soil_Time_Multiplier = 0.85, 1.15
 
 row_spacing = st.selectbox("4. What is your row spacing method?", [
 "1) Broadcast / tilled",
@@ -205,11 +205,11 @@ climate = st.selectbox("5. What is your climate like?", [
 "3) Wet / tropical"
 ])
 if climate.startswith("1"):
-Climate_Multiplier, Climate_Time_Multiplier = 1.2, 1.15
+  Climate_Multiplier, Climate_Time_Multiplier = 1.2, 1.15
 elif climate.startswith("2"):
-Climate_Multiplier, Climate_Time_Multiplier = 1.0, 1.0
+  Climate_Multiplier, Climate_Time_Multiplier = 1.0, 1.0
 else:
-Climate_Multiplier, Climate_Time_Multiplier = 0.9, 0.85
+  Climate_Multiplier, Climate_Time_Multiplier = 0.9, 0.85
 
 irrigation_system = st.selectbox("6. What is your irrigation system like?", [
 "1) Rain-fed / dryland",
@@ -217,22 +217,22 @@ irrigation_system = st.selectbox("6. What is your irrigation system like?", [
 "3) Overhead sprinkler"
 ])
 if irrigation_system.startswith("1"):
-Irrigation_Multiplier, Irrigation_Time_Multiplier = 1.2, 1.1
+  Irrigation_Multiplier, Irrigation_Time_Multiplier = 1.2, 1.1
 elif irrigation_system.startswith("2"):
-Irrigation_Multiplier, Irrigation_Time_Multiplier = 0.85, 0.95
+  Irrigation_Multiplier, Irrigation_Time_Multiplier = 0.85, 0.95
 else:
-Irrigation_Multiplier, Irrigation_Time_Multiplier = 1.0, 0.85
+  Irrigation_Multiplier, Irrigation_Time_Multiplier = 1.0, 0.85
 
 # Your exact multiplier and safety cap math
 Total_Multiplier = Spacing_Multiplier * Crop_Multiplier * Irrigation_Multiplier * Soil_Multiplier * Climate_Multiplier
 if Total_Multiplier > 1.5:
-Total_Multiplier = 1.5
+  Total_Multiplier = 1.5
 
 Reapplication_Total_Multiplier = Soil_Time_Multiplier * Climate_Time_Multiplier * Irrigation_Time_Multiplier
 if Reapplication_Total_Multiplier > 1.5:
-Reapplication_Total_Multiplier = 1.5
+  Reapplication_Total_Multiplier = 1.5
 elif Reapplication_Total_Multiplier < 0.6:
-Reapplication_Total_Multiplier = 0.6
+  Reapplication_Total_Multiplier = 0.6
 
 Final_Dosage_For_Farmers_Pearls = round(Baseline * Area * Total_Multiplier)
 Final_Dosage_For_Farmers_Pounds = round((Final_Dosage_For_Farmers_Pearls * 0.21) / 453.592, 1)
@@ -246,16 +246,16 @@ st.info(f" Reapply every **{Final_Reapplication_Time_For_Farmers} weeks** — Da
 
 c1, c2 = st.columns(2)
 with c1:
-if st.button("Apply Field Dosage & Subtract From Stock"):
-st.session_state.number_of_pearls -= Final_Dosage_For_Farmers_Pearls
-st.session_state.saved_dosage = Final_Dosage_For_Farmers_Pearls
-st.session_state.days_until_reapply = days_until_reapply
-st.session_state.next_date = next_date
-st.rerun()
+  if st.button("Apply Field Dosage & Subtract From Stock"):
+    st.session_state.number_of_pearls -= Final_Dosage_For_Farmers_Pearls
+    st.session_state.saved_dosage = Final_Dosage_For_Farmers_Pearls
+    st.session_state.days_until_reapply = days_until_reapply
+    st.session_state.next_date = next_date
+    st.rerun()
 with c2:
-st.download_button(
-label="Download Day-Of Calendar Reminder (.ics)",
-data=create_ics_file(next_date, f"{Final_Dosage_For_Farmers_Pounds} lbs ({Final_Dosage_For_Farmers_Bags} bags)"),
-file_name="florapearls_farm_reminder.ics",
-mime="text/calendar"
-)
+  st.download_button(
+  label="Download Day-Of Calendar Reminder (.ics)",
+  data=create_ics_file(next_date, f"{Final_Dosage_For_Farmers_Pounds} lbs ({Final_Dosage_For_Farmers_Bags} bags)"),
+  file_name="florapearls_farm_reminder.ics",
+  mime="text/calendar"
+  )
