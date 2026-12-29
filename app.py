@@ -54,7 +54,7 @@ def create_gcal_link(target_date, dose_text, remaining_stock):
     "dates": f"{start_str}/{end_str}",
     "details": f"Scheduled reapplication: {dose_text}.{stock_msg}"
 }
-  base_url = "https://" + "google.com" + "/calendar/render?"
+  base_url = "https://" + "calendar." + "google.com" + "/calendar/render?"
   return base_url + urllib.parse.urlencode(params)
 
 # --- SESSION STATE FOR INVENTORY & REMINDERS ---
