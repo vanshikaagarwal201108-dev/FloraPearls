@@ -29,9 +29,9 @@ if "next_date" not in st.session_state:
 # --- TIGHT CENTERED HEADER ---
 left, center, right = st.columns([1.2, 1, 1.2])
 with center:
-  st.image("logo.png", width=180)
-st.markdown("<h2 style='text-align: center; color: #2D5A27; margin-top: -15px;'>Custom Dosage & Reminder App</h2>", unsafe_allow_html=True)
-st.markdown("<p style='text-align: center; color: #4A5568;'>Precision hydrogel dosing and smart restock tracking for gardeners and farms.</p>", unsafe_allow_html=True)
+  st.image("logo.png", width=200)
+st.markdown("<h2 style='text-align: center; color: #2D5A27; margin-top: -45px;'>Custom Dosage & Reminder App</h2>", unsafe_allow_html=True)
+st.markdown("<p style='text-align: center; color: #4A5568; margin-top: -10px; '>Precision hydrogel dosing and smart restock tracking for gardeners and farms.</p>", unsafe_allow_html=True)
 
 # --- SIDEBAR INVENTORY TRACKER ---
 with st.sidebar:
@@ -52,14 +52,14 @@ with st.sidebar:
       st.session_state.next_date = date.today() + timedelta(days=st.session_state.days_until_reapply)
       st.rerun()
 
-st.divider()
-restock_size = st.radio("Restock Bag Size:", ["40 g Pouch (190 pearls)", "25 lb Sack (53,864 pearls)"])
-restock_qty = st.number_input("Bags to add:", min_value=1, value=1, step=1)
-if st.button("Add Bags to Stock"):
-  added = restock_qty * (190 if "40 g" in restock_size else 53864)
-  st.session_state.number_of_pearls += added
-  st.session_state.max_pearls = st.session_state.number_of_pearls
-  st.rerun()
+  st.divider()
+  restock_size = st.radio("Restock Bag Size:", ["40 g Pouch (190 pearls)", "25 lb Sack (53,864 pearls)"])
+  restock_qty = st.number_input("Bags to add:", min_value=1, value=1, step=1)
+  if st.button("Add Bags to Stock"):
+    added = restock_qty * (190 if "40 g" in restock_size else 53864)
+    st.session_state.number_of_pearls += added
+    st.session_state.max_pearls = st.session_state.number_of_pearls
+    st.rerun()
 
 st.divider()
 
