@@ -240,19 +240,19 @@ if "Large-Scale Farmer" in mode:
   
   st.success(f"### Final Dosage: **{Final_Dosage_For_Farmers_Pounds} lbs** (~**{Final_Dosage_For_Farmers_Bags} bags** of 25 lb)")
   st.info(f" Reapply every **{Final_Reapplication_Time_For_Farmers} weeks** — Day-of Reminder scheduled for **{next_date}**")
-
-c1, c2 = st.columns(2)
-with c1:
-  if st.button("Apply Field Dosage & Subtract From Stock"):
-    st.session_state.number_of_pearls -= Final_Dosage_For_Farmers_Pearls
-    st.session_state.saved_dosage = Final_Dosage_For_Farmers_Pearls
-    st.session_state.days_until_reapply = days_until_reapply
-    st.session_state.next_date = next_date
-    st.rerun()
-with c2:
-  st.download_button(
-  label="Download Day-Of Calendar Reminder (.ics)",
-  data=create_ics_file(next_date, f"{Final_Dosage_For_Farmers_Pounds} lbs ({Final_Dosage_For_Farmers_Bags} bags)"),
-  file_name="florapearls_farm_reminder.ics",
-  mime="text/calendar"
-  )
+  
+  c1, c2 = st.columns(2)
+  with c1:
+    if st.button("Apply Field Dosage & Subtract From Stock"):
+      st.session_state.number_of_pearls -= Final_Dosage_For_Farmers_Pearls
+      st.session_state.saved_dosage = Final_Dosage_For_Farmers_Pearls
+      st.session_state.days_until_reapply = days_until_reapply
+      st.session_state.next_date = next_date
+      st.rerun()
+  with c2:
+    st.download_button(
+    label="Download Day-Of Calendar Reminder (.ics)",
+    data=create_ics_file(next_date, f"{Final_Dosage_For_Farmers_Pounds} lbs ({Final_Dosage_For_Farmers_Bags} bags)"),
+    file_name="florapearls_farm_reminder.ics",
+    mime="text/calendar"
+    )
