@@ -84,10 +84,11 @@ with st.sidebar:
     value=st.session_state.user_id,
     placeholder="e.g., green-thumb-22"
   )
-    if entered_id.strip():
-      st.session_state.user_id = entered_id.strip().lower()
+  if entered_id.strip():
+    st.session_state.user_id = entered_id.strip().lower()
     
   if st.button("Load / Create Profile"):
+    if st.session_state.user_id:
       data = load_user_data(st.session_state.user_id)
       if data:
         st.session_state.number_of_pearls = int(data["pearls_remaining"])
