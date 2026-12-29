@@ -95,12 +95,17 @@ with st.sidebar:
     if st.session_state.user_id:
       data = load_user_data(st.session_state.user_id)
       if data:
-        st.session_state.number_of_pearls = int(data["pearls_remaining"])
-        st.session_state.saved_dosage = int(data["saved_dosage"])
-        st.session_state.days_until_reapply = int(data["days_interval"])
+        st.session_state.number_of_pearls = int(data.get("pearls_remaining") or 0)
+        st.session_state.saved_dosage = int(data.get("saved_dosage") or 0)
+        st.session_state.days_until_reapply = int(data.get("days_interval") or 28)
         st.session_state.next_date = datetime.strptime(str(data["next_date"]), "%Y-%m-%d").date()
-        raw_plants = data.get("plants_json") or "[]"
-        st.session_state.plants = json.loads(raw_plants) if isinstance(raw_plants, str) else raw_plants
+        raw_plants = data.get("plants_json")
+        if isinstance (raw_plants, list):
+          st.session_state.plants = raw_plants
+        elif isinstance(raw_plants, str) and raw_plants.strip():
+          st.session_state.plants = json.loads(raw_plants)
+        else:
+          st.session_state.plants = []
         st.rerun()
       else:
         sync_user_data(st.session_state.user_id)
