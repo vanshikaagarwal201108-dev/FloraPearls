@@ -3,7 +3,7 @@ from datetime import date, datetime, timedelta
 import streamlit as st
 from supabase import create_client
 
-st.set_page_config(page_title="FloraPearls Custom Dosage App", page_icon="logo.png", layout="centered")
+st.set_page_config(page_title="FloraPearls Custom Dosage App", page_icon="logo.png", layout="centered", initial_sidebar_state="expanded")
 
 # --- YOUR EXACT BASELINE CONSTANTS ---
 Baseline = 76
@@ -82,52 +82,52 @@ with st.sidebar:
     "Enter a Profile Code to Save/Load:",
     value=st.session_state.user_id,
     placeholder="e.g., green-thumb-22"
-)
-if st.button("Load / Create Profile"):
-  if entered_id.strip():
-    st.session_state.user_id = entered_id.strip().lower()
-    data = load_user_data(st.session_state.user_id)
-    if data:
-      st.session_state.number_of_pearls = int(data["pearls_remaining"])
-      st.session_state.saved_dosage = int(data["saved_dosage"])
-      st.session_state.days_until_reapply = int(data["days_interval"])
-      st.session_state.next_date = datetime.strptime(str(data["next_date"]), "%Y-%m-%d").date()
-      st.success("Profile loaded!")
+  )
+  if st.button("Load / Create Profile"):
+    if entered_id.strip():
+      st.session_state.user_id = entered_id.strip().lower()
+      data = load_user_data(st.session_state.user_id)
+      if data:
+        st.session_state.number_of_pearls = int(data["pearls_remaining"])
+        st.session_state.saved_dosage = int(data["saved_dosage"])
+        st.session_state.days_until_reapply = int(data["days_interval"])
+        st.session_state.next_date = datetime.strptime(str(data["next_date"]), "%Y-%m-%d").date()
+        st.success("Profile loaded!")
+      else:
+        sync_user_data(st.session_state.user_id)
+        st.success("New profile created!")
     else:
-      sync_user_data(st.session_state.user_id)
-      st.success("New profile created!")
-  else:
-    st.warning("Please enter a profile code first.")
-
-st.divider()
-st.header("Stock & Live Countdown")
-
-# Live In-App Reminder Countdown
-days_left = (st.session_state.next_date - date.today()).days
-if st.session_state.saved_dosage > 0:
-  if days_left <= 0:
-    st.error(f"🚨 **Due Today!** Reapply {st.session_state.saved_dosage:,} pearls.")
-  elif days_left <= 3:
-    st.warning(f"⏳ **In {days_left} day(s)** ({st.session_state.next_date.strftime('%b %d')})")
-  else:
-    st.info(f"📅 Next reapply in **{days_left} days** ({st.session_state.next_date.strftime('%b %d')})")
-
-st.metric("Pearls Remaining", f"{max(0, st.session_state.number_of_pearls):,}")
-bag_cap = 53864 if st.session_state.number_of_pearls > 190 else 190
-stock_ratio = min(1.0, max(0.0, st.session_state.number_of_pearls / bag_cap))
-st.progress(stock_ratio)
-
-if st.session_state.number_of_pearls <= 0:
-  st.error("Out of stock! Reorder FloraPearls.")
-elif st.session_state.number_of_pearls <= 38:
-  st.warning("Running low! Reorder FloraPearls.")
-
-if st.button("Demo: Fast-Forward Reminder Date"):
+      st.warning("Please enter a profile code first.")
+  
+  st.divider()
+  st.header("Stock & Live Countdown")
+  
+  # Live In-App Reminder Countdown
+  days_left = (st.session_state.next_date - date.today()).days
   if st.session_state.saved_dosage > 0:
-    st.session_state.number_of_pearls = max(0, st.session_state.number_of_pearls - st.session_state.saved_dosage)
-    st.session_state.next_date = date.today() + timedelta(days=st.session_state.days_until_reapply)
-    sync_user_data(st.session_state.user_id)
-    st.rerun()
+    if days_left <= 0:
+      st.error(f"🚨 **Due Today!** Reapply {st.session_state.saved_dosage:,} pearls.")
+    elif days_left <= 3:
+      st.warning(f"⏳ **In {days_left} day(s)** ({st.session_state.next_date.strftime('%b %d')})")
+    else:
+      st.info(f"📅 Next reapply in **{days_left} days** ({st.session_state.next_date.strftime('%b %d')})")
+  
+  st.metric("Pearls Remaining", f"{max(0, st.session_state.number_of_pearls):,}")
+  bag_cap = 53864 if st.session_state.number_of_pearls > 190 else 190
+  stock_ratio = min(1.0, max(0.0, st.session_state.number_of_pearls / bag_cap))
+  st.progress(stock_ratio)
+  
+  if st.session_state.number_of_pearls <= 0:
+    st.error("Out of stock! Reorder FloraPearls.")
+  elif st.session_state.number_of_pearls <= 38:
+    st.warning("Running low! Reorder FloraPearls.")
+  
+  if st.button("Demo: Fast-Forward Reminder Date"):
+    if st.session_state.saved_dosage > 0:
+      st.session_state.number_of_pearls = max(0, st.session_state.number_of_pearls - st.session_state.saved_dosage)
+      st.session_state.next_date = date.today() + timedelta(days=st.session_state.days_until_reapply)
+      sync_user_data(st.session_state.user_id)
+      st.rerun()
 
 st.divider()
 restock_size = st.radio("Restock Bag Size:", ["40 g Pouch (190 pearls)", "25 lb Sack (53,864 pearls)"])
